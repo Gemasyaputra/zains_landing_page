@@ -1,0 +1,1732 @@
+<!doctype html>
+<html lang="id" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ZAINS - Solusi Manajemen Filantropi Modern</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Custom Tailwind Configuration & CSS -->
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                green: "#65b32e", // Zains Green
+                greenHover: "#569927", // Darker green
+                greenLight: "#ebf6e1", // Light green for backgrounds
+                gray: "#58595b", // Zains Gray
+                grayDark: "#3d3e40",
+              },
+            },
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+            },
+            animation: {
+              blob: "blob 7s infinite",
+              fadeInDown: "fadeInDown 0.8s ease-out forwards",
+            },
+            keyframes: {
+              blob: {
+                "0%": { transform: "translate(0px, 0px) scale(1)" },
+                "33%": { transform: "translate(30px, -50px) scale(1.1)" },
+                "66%": { transform: "translate(-20px, 20px) scale(0.9)" },
+                "100%": { transform: "translate(0px, 0px) scale(1)" },
+              },
+              fadeInDown: {
+                "0%": { opacity: "0", transform: "translateY(-20px)" },
+                "100%": { opacity: "1", transform: "translateY(0)" },
+              },
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      /* Marquee Animation */
+      @keyframes scroll {
+        0% {
+          transform: translateX(0);
+        }
+        100% {
+          transform: translateX(-50%);
+        }
+      }
+      .animate-marquee {
+        display: flex;
+        width: 200%;
+        animation: scroll 20s linear infinite;
+      }
+      .animate-marquee:hover {
+        animation-play-state: paused;
+      }
+
+      /* Scroll Reveal Animations */
+      .reveal {
+        opacity: 0;
+        transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+        will-change: transform, opacity;
+      }
+      .reveal.visible {
+        opacity: 1;
+        transform: translateY(0) translateX(0) scale(1) !important;
+      }
+
+      /* Initial states for different directions */
+      .reveal[data-direction="up"] {
+        transform: translateY(48px);
+      }
+      .reveal[data-direction="down"] {
+        transform: translateY(-48px);
+      }
+      .reveal[data-direction="left"] {
+        transform: translateX(-48px);
+      }
+      .reveal[data-direction="right"] {
+        transform: translateX(48px);
+      }
+      .reveal[data-direction="scale"] {
+        transform: scale(0.9);
+      }
+
+      /* Accordion Transitions */
+      .accordion-content {
+        transition: all 0.3s ease-in-out;
+      }
+    </style>
+  </head>
+  <body
+    class="font-sans text-slate-800 bg-white overflow-x-hidden selection:bg-brand-greenLight selection:text-brand-greenHover"
+  >
+    <!-- NAVBAR -->
+    <nav
+      class="fixed w-full bg-white/90 backdrop-blur-md z-50 border-b border-slate-100 transition-all animate-fadeInDown"
+    >
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-20">
+          <div
+            class="flex-shrink-0 flex items-center space-x-2 cursor-pointer"
+            onclick="window.scrollTo(0, 0)"
+          >
+            <img
+              src="zains-ori.webp"
+              alt="ZAINS Logo"
+              class="h-10 w-auto"
+              onerror="
+                this.onerror = null;
+                this.src =
+                  'https://placehold.co/150x40/ffffff/65b32e?text=ZAINS';
+              "
+            />
+          </div>
+
+          <!-- Desktop Menu -->
+          <div class="hidden md:flex space-x-8 items-center">
+            <a
+              href="#fitur"
+              class="text-slate-600 hover:text-brand-green font-medium transition-colors"
+              >Fitur</a
+            >
+            <a
+              href="#solusi"
+              class="text-slate-600 hover:text-brand-green font-medium transition-colors"
+              >Solusi</a
+            >
+            <a
+              href="#harga"
+              class="text-slate-600 hover:text-brand-green font-medium transition-colors"
+              >Harga</a
+            >
+            <a
+              href="#demo"
+              class="bg-brand-green text-white px-5 py-2.5 rounded-full font-semibold hover:bg-brand-greenHover transition-colors shadow-lg shadow-brand-green/20 transform hover:-translate-y-0.5"
+            >
+              Jadwalkan Demo
+            </a>
+          </div>
+
+          <!-- Mobile menu button -->
+          <div class="md:hidden flex items-center">
+            <button
+              id="mobile-menu-btn"
+              class="text-slate-600 focus:outline-none hover:text-brand-green transition-colors"
+            >
+              <i data-lucide="menu" id="menu-icon-open" class="w-6 h-6"></i>
+              <i
+                data-lucide="x"
+                id="menu-icon-close"
+                class="w-6 h-6 hidden"
+              ></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Menu -->
+      <div
+        id="mobile-menu"
+        class="hidden md:hidden bg-white border-t border-slate-100 absolute w-full shadow-xl"
+      >
+        <div class="px-4 pt-2 pb-6 space-y-1 flex flex-col">
+          <a
+            href="#fitur"
+            class="mobile-link block px-3 py-3 text-base font-medium text-slate-700 hover:bg-slate-50 rounded-md"
+            >Fitur</a
+          >
+          <a
+            href="#solusi"
+            class="mobile-link block px-3 py-3 text-base font-medium text-slate-700 hover:bg-slate-50 rounded-md"
+            >Solusi</a
+          >
+          <a
+            href="#harga"
+            class="mobile-link block px-3 py-3 text-base font-medium text-slate-700 hover:bg-slate-50 rounded-md"
+            >Harga</a
+          >
+          <a
+            href="#demo"
+            class="mobile-link mt-4 w-full text-center bg-brand-green text-white px-5 py-3 rounded-lg font-semibold hover:bg-brand-greenHover"
+          >
+            Jadwalkan Demo
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- 1. HERO SECTION -->
+    <section
+      class="pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden bg-gradient-to-b from-brand-greenLight/50 to-white relative"
+    >
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <!-- Decorative Blobs -->
+        <div
+          class="absolute top-0 left-1/4 w-72 h-72 bg-brand-green/40 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob z-0"
+        ></div>
+        <div
+          class="absolute top-0 right-1/4 w-72 h-72 bg-brand-gray/20 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob z-0"
+          style="animation-delay: 2s"
+        ></div>
+
+        <div
+          class="lg:grid lg:grid-cols-12 lg:gap-16 items-center relative z-10"
+        >
+          <!-- Left Content -->
+          <div
+            class="lg:col-span-6 mb-16 lg:mb-0 text-center lg:text-left relative"
+          >
+            <div class="reveal" data-direction="left">
+              <div
+                class="inline-flex items-center space-x-2 bg-brand-greenLight text-brand-grayDark px-4 py-2 rounded-full text-sm font-semibold mb-6"
+              >
+                <span class="flex h-2 w-2 relative">
+                  <span
+                    class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-green opacity-75"
+                  ></span>
+                  <span
+                    class="relative inline-flex rounded-full h-2 w-2 bg-brand-green"
+                  ></span>
+                </span>
+                <span>Solusi Manajemen Filantropi Modern</span>
+              </div>
+            </div>
+
+            <div
+              class="reveal"
+              data-direction="left"
+              style="transition-delay: 100ms"
+            >
+              <h1
+                class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 leading-[1.1] mb-6"
+              >
+                Satu Platform Cerdas untuk
+                <span class="text-brand-green relative block mt-2">
+                  Kelola Ekosistem ZISWAF
+                  <svg
+                    class="absolute w-full h-3 -bottom-1 left-0 text-brand-greenLight -z-10"
+                    viewBox="0 0 100 10"
+                    preserveAspectRatio="none"
+                  >
+                    <path
+                      d="M0 5 Q 50 10 100 5"
+                      stroke="currentColor"
+                      stroke-width="8"
+                      fill="transparent"
+                    />
+                  </svg>
+                </span>
+              </h1>
+            </div>
+
+            <div
+              class="reveal"
+              data-direction="left"
+              style="transition-delay: 200ms"
+            >
+              <p
+                class="text-lg text-slate-600 mb-8 leading-relaxed max-w-2xl mx-auto lg:mx-0"
+              >
+                ZAINS merupakan solusi menyeluruh mulai dari proses Penerimaan
+                Donasi (Web Crowdfunding), Layanan Donatur, Penyaluran Donasi,
+                sampai kepada Laporan Keuangan yang sesuai standar
+                <strong>PSAK 109</strong>.
+              </p>
+            </div>
+
+            <div
+              class="reveal"
+              data-direction="left"
+              style="transition-delay: 300ms"
+            >
+              <div
+                class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 justify-center lg:justify-start"
+              >
+                <a
+                  href="#demo"
+                  class="bg-brand-green text-white px-8 py-4 rounded-full font-bold text-lg hover:bg-brand-greenHover hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex items-center justify-center group"
+                >
+                  Jadwalkan Live Demo
+                  <i
+                    data-lucide="arrow-right"
+                    class="ml-2 w-5 h-5 transform group-hover:translate-x-1 transition-transform"
+                  ></i>
+                </a>
+                <a
+                  href="#fitur"
+                  class="bg-white text-brand-gray border-2 border-slate-200 px-8 py-4 rounded-full font-bold text-lg hover:border-slate-300 hover:bg-slate-50 transition-all duration-300 flex items-center justify-center"
+                >
+                  Pelajari Fitur
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Mockup -->
+          <div class="lg:col-span-6 relative z-10 hidden md:block">
+            <div
+              class="reveal"
+              data-direction="right"
+              style="transition-delay: 200ms"
+            >
+              <!-- Dashboard Mockup Component -->
+              <div
+                class="relative w-full max-w-lg mx-auto bg-slate-50 rounded-2xl shadow-2xl overflow-hidden border border-slate-200 transform transition-transform hover:-translate-y-2 duration-500"
+              >
+                <!-- Browser Header -->
+                <div class="bg-slate-800 p-3 flex items-center space-x-2">
+                  <div class="flex space-x-1.5">
+                    <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                    <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                    <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                  </div>
+                  <div
+                    class="mx-auto bg-slate-700 h-4 w-1/2 rounded text-[10px] text-center text-slate-300 flex items-center justify-center tracking-wider"
+                  >
+                    zains.net/dashboard
+                  </div>
+                </div>
+                <!-- Layout -->
+                <div class="flex h-64">
+                  <!-- Sidebar -->
+                  <div
+                    class="w-1/4 bg-slate-100 border-r border-slate-200 p-4 space-y-4"
+                  >
+                    <div
+                      class="reveal h-2 w-16 bg-slate-300 rounded mb-6"
+                      data-direction="left"
+                      style="transition-delay: 400ms"
+                    ></div>
+                    <div
+                      class="reveal h-2 w-full bg-brand-greenLight rounded"
+                      data-direction="left"
+                      style="transition-delay: 450ms"
+                    ></div>
+                    <div
+                      class="reveal h-2 w-3/4 bg-slate-200 rounded"
+                      data-direction="left"
+                      style="transition-delay: 500ms"
+                    ></div>
+                    <div
+                      class="reveal h-2 w-full bg-slate-200 rounded"
+                      data-direction="left"
+                      style="transition-delay: 550ms"
+                    ></div>
+                    <div
+                      class="reveal h-2 w-2/3 bg-slate-200 rounded"
+                      data-direction="left"
+                      style="transition-delay: 600ms"
+                    ></div>
+                  </div>
+                  <!-- Main Content -->
+                  <div class="w-3/4 p-6 bg-white flex flex-col space-y-4">
+                    <div class="flex justify-between items-end">
+                      <div class="space-y-2">
+                        <div
+                          class="reveal h-3 w-24 bg-slate-800 rounded"
+                          data-direction="up"
+                          style="transition-delay: 400ms"
+                        ></div>
+                        <div
+                          class="reveal h-6 w-32 bg-brand-green rounded"
+                          data-direction="up"
+                          style="transition-delay: 450ms"
+                        ></div>
+                      </div>
+                      <div
+                        class="reveal h-8 w-8 rounded-full bg-brand-greenLight flex items-center justify-center"
+                        data-direction="scale"
+                        style="transition-delay: 500ms"
+                      >
+                        <i
+                          data-lucide="activity"
+                          class="w-4 h-4 text-brand-green"
+                        ></i>
+                      </div>
+                    </div>
+                    <div class="flex space-x-4 pt-4">
+                      <div
+                        class="reveal flex-1 bg-slate-50 p-4 rounded-xl border border-slate-100 space-y-2"
+                        data-direction="up"
+                        style="transition-delay: 500ms"
+                      >
+                        <div class="h-2 w-12 bg-slate-300 rounded"></div>
+                        <div class="h-4 w-20 bg-slate-700 rounded"></div>
+                      </div>
+                      <div
+                        class="reveal flex-1 bg-slate-50 p-4 rounded-xl border border-slate-100 space-y-2"
+                        data-direction="up"
+                        style="transition-delay: 600ms"
+                      >
+                        <div class="h-2 w-12 bg-slate-300 rounded"></div>
+                        <div class="h-4 w-20 bg-slate-700 rounded"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- Mobile Mockup Overlay -->
+                <div
+                  class="reveal absolute -bottom-6 -right-6 w-32 h-48 bg-white rounded-xl shadow-xl border-4 border-slate-800 overflow-hidden transform rotate-[-5deg]"
+                  data-direction="up"
+                  style="transition-delay: 600ms"
+                >
+                  <div class="bg-brand-green h-12 w-full p-2 flex items-end">
+                    <div class="h-2 w-16 bg-white rounded opacity-80"></div>
+                  </div>
+                  <div class="p-3 space-y-3">
+                    <div class="h-10 w-full bg-slate-100 rounded-lg"></div>
+                    <div class="h-2 w-full bg-slate-200 rounded"></div>
+                    <div class="h-2 w-3/4 bg-slate-200 rounded"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. SOCIAL PROOF SECTION -->
+    <section class="py-10 border-y border-slate-100 bg-white overflow-hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
+        <div class="reveal" data-direction="up" style="transition-delay: 100ms">
+          <p
+            class="text-center text-sm font-semibold tracking-wider text-slate-400 uppercase"
+          >
+            Berpengalaman 12+ Tahun & Dipercaya oleh Lembaga Zakat Nasional
+          </p>
+        </div>
+      </div>
+
+      <div class="reveal" data-direction="up" style="transition-delay: 200ms">
+        <div class="relative w-full overflow-hidden">
+          <!-- Fading Edges -->
+          <div
+            class="absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-white to-transparent z-10 pointer-events-none"
+          ></div>
+          <div
+            class="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-white to-transparent z-10 pointer-events-none"
+          ></div>
+
+          <div class="animate-marquee items-center space-x-16 py-2">
+            <!-- Group 1 -->
+            <div class="flex space-x-16 items-center min-w-max">
+              <div
+                class="text-2xl font-black text-slate-300 hover:text-brand-green transition-colors duration-300 cursor-pointer select-none filter grayscale hover:grayscale-0"
+              >
+                Rumah Zakat
+              </div>
+              <div
+                class="text-2xl font-black text-slate-300 hover:text-brand-green transition-colors duration-300 cursor-pointer select-none filter grayscale hover:grayscale-0"
+              >
+                BAZNAS
+              </div>
+              <div
+                class="text-2xl font-black text-slate-300 hover:text-brand-green transition-colors duration-300 cursor-pointer select-none filter grayscale hover:grayscale-0"
+              >
+                Dompet Dhuafa
+              </div>
+              <div
+                class="text-2xl font-black text-slate-300 hover:text-brand-green transition-colors duration-300 cursor-pointer select-none filter grayscale hover:grayscale-0"
+              >
+                Lazismu
+              </div>
+              <div
+                class="text-2xl font-black text-slate-300 hover:text-brand-green transition-colors duration-300 cursor-pointer select-none filter grayscale hover:grayscale-0"
+              >
+                NU Care
+              </div>
+              <div
+                class="text-2xl font-black text-slate-300 hover:text-brand-green transition-colors duration-300 cursor-pointer select-none filter grayscale hover:grayscale-0"
+              >
+                Yatim Mandiri
+              </div>
+              <div
+                class="text-2xl font-black text-slate-300 hover:text-brand-green transition-colors duration-300 cursor-pointer select-none filter grayscale hover:grayscale-0"
+              >
+                DT Peduli
+              </div>
+            </div>
+            <!-- Group 2 (Duplicate for infinite scroll) -->
+            <div class="flex space-x-16 items-center min-w-max">
+              <div
+                class="text-2xl font-black text-slate-300 hover:text-brand-green transition-colors duration-300 cursor-pointer select-none filter grayscale hover:grayscale-0"
+              >
+                Rumah Zakat
+              </div>
+              <div
+                class="text-2xl font-black text-slate-300 hover:text-brand-green transition-colors duration-300 cursor-pointer select-none filter grayscale hover:grayscale-0"
+              >
+                BAZNAS
+              </div>
+              <div
+                class="text-2xl font-black text-slate-300 hover:text-brand-green transition-colors duration-300 cursor-pointer select-none filter grayscale hover:grayscale-0"
+              >
+                Dompet Dhuafa
+              </div>
+              <div
+                class="text-2xl font-black text-slate-300 hover:text-brand-green transition-colors duration-300 cursor-pointer select-none filter grayscale hover:grayscale-0"
+              >
+                Lazismu
+              </div>
+              <div
+                class="text-2xl font-black text-slate-300 hover:text-brand-green transition-colors duration-300 cursor-pointer select-none filter grayscale hover:grayscale-0"
+              >
+                NU Care
+              </div>
+              <div
+                class="text-2xl font-black text-slate-300 hover:text-brand-green transition-colors duration-300 cursor-pointer select-none filter grayscale hover:grayscale-0"
+              >
+                Yatim Mandiri
+              </div>
+              <div
+                class="text-2xl font-black text-slate-300 hover:text-brand-green transition-colors duration-300 cursor-pointer select-none filter grayscale hover:grayscale-0"
+              >
+                DT Peduli
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PROBLEM / AGITATION SECTION -->
+    <section class="py-24 bg-slate-50 relative">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="reveal" data-direction="up">
+          <div class="text-center max-w-3xl mx-auto mb-16">
+            <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
+              Masih Menghadapi Masalah Ini dalam Mengelola Lembaga?
+            </h2>
+            <div class="h-1.5 w-20 bg-brand-green rounded-full mx-auto"></div>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8">
+          <!-- Card 1 -->
+          <div
+            class="reveal bg-white p-8 rounded-2xl shadow-sm border border-slate-100 hover:shadow-xl hover:-translate-y-2 transition-all duration-300 group"
+            data-direction="up"
+            style="transition-delay: 100ms"
+          >
+            <div
+              class="w-14 h-14 bg-red-50 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-red-500 transition-colors duration-300 transform group-hover:scale-110"
+            >
+              <i
+                data-lucide="file-warning"
+                class="w-7 h-7 text-red-500 group-hover:text-white transition-colors duration-300"
+              ></i>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900 mb-3">
+              Laporan Keuangan Berantakan
+            </h3>
+            <p class="text-slate-600 leading-relaxed">
+              Sulit mencocokkan data penerimaan dan pengeluaran secara
+              real-time. Proses manual yang rentan human-error dan menyita
+              banyak waktu.
+            </p>
+          </div>
+
+          <!-- Card 2 -->
+          <div
+            class="reveal bg-white p-8 rounded-2xl shadow-sm border border-slate-100 hover:shadow-xl hover:-translate-y-2 transition-all duration-300 group"
+            data-direction="up"
+            style="transition-delay: 200ms"
+          >
+            <div
+              class="w-14 h-14 bg-orange-50 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-orange-500 transition-colors duration-300 transform group-hover:scale-110"
+            >
+              <i
+                data-lucide="users"
+                class="w-7 h-7 text-orange-500 group-hover:text-white transition-colors duration-300"
+              ></i>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900 mb-3">
+              Data Donatur Tercecer
+            </h3>
+            <p class="text-slate-600 leading-relaxed">
+              Kehilangan jejak histori donasi, sulit menjaga retensi donatur
+              (loyalty), dan komunikasi yang tidak terpersonalisasi karena data
+              tidak terpusat.
+            </p>
+          </div>
+
+          <!-- Card 3 -->
+          <div
+            class="reveal bg-white p-8 rounded-2xl shadow-sm border border-slate-100 hover:shadow-xl hover:-translate-y-2 transition-all duration-300 group"
+            data-direction="up"
+            style="transition-delay: 300ms"
+          >
+            <div
+              class="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-blue-600 transition-colors duration-300 transform group-hover:scale-110"
+            >
+              <i
+                data-lucide="laptop"
+                class="w-7 h-7 text-blue-600 group-hover:text-white transition-colors duration-300"
+              ></i>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900 mb-3">
+              Keterbatasan Platform
+            </h3>
+            <p class="text-slate-600 leading-relaxed">
+              Sistem crowdfunding yang terpisah dari pencatatan akuntansi
+              internal. Membuat kerja admin berlipat ganda untuk sinkronisasi
+              data.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. THE SOLUTION & CORE BENEFITS -->
+    <section id="solusi" class="py-24 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="reveal" data-direction="up">
+          <div class="text-center max-w-3xl mx-auto mb-16">
+            <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
+              Kenapa ZAINS adalah Pilihan Tepat?
+            </h2>
+            <p class="text-lg text-slate-600">
+              Sistem terpadu yang didesain khusus untuk menyelesaikan kerumitan
+              operasional lembaga amil zakat dan NGO.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-3 gap-10">
+          <!-- Benefit 1 -->
+          <div
+            class="reveal flex flex-col text-center items-center p-6"
+            data-direction="up"
+            style="transition-delay: 100ms"
+          >
+            <div
+              class="w-20 h-20 bg-brand-greenLight rounded-full flex items-center justify-center mb-6 transform transition-transform hover:scale-110 duration-300 hover:shadow-lg"
+            >
+              <i data-lucide="cloud" class="w-10 h-10 text-brand-green"></i>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900 mb-3">
+              Teknologi Cloud Terpusat
+            </h3>
+            <p class="text-slate-600">
+              Tanpa investasi hardware, lisensi OS, dan biaya perawatan server.
+              Anda dapat memulai dan menghentikan layanan kapan pun dengan
+              mudah.
+            </p>
+          </div>
+
+          <!-- Benefit 2 -->
+          <div
+            class="reveal flex flex-col text-center items-center p-6"
+            data-direction="up"
+            style="transition-delay: 200ms"
+          >
+            <div
+              class="w-20 h-20 bg-brand-greenLight rounded-full flex items-center justify-center mb-6 transform transition-transform hover:scale-110 duration-300 hover:shadow-lg"
+            >
+              <i
+                data-lucide="monitor-smartphone"
+                class="w-10 h-10 text-brand-green"
+              ></i>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900 mb-3">
+              Integrasi ZAINS Finance
+            </h3>
+            <p class="text-slate-600">
+              Setiap donasi yang masuk dari Web Crowdfunding langsung
+              terintegrasi dengan modul Finance untuk pencatatan transaksi
+              secara otomatis.
+            </p>
+          </div>
+
+          <!-- Benefit 3 -->
+          <div
+            class="reveal flex flex-col text-center items-center p-6"
+            data-direction="up"
+            style="transition-delay: 300ms"
+          >
+            <div
+              class="w-20 h-20 bg-brand-greenLight rounded-full flex items-center justify-center mb-6 transform transition-transform hover:scale-110 duration-300 hover:shadow-lg"
+            >
+              <i
+                data-lucide="file-check-2"
+                class="w-10 h-10 text-brand-green"
+              ></i>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900 mb-3">
+              Sesuai Standar PSAK 109
+            </h3>
+            <p class="text-slate-600">
+              Sistem dirancang khusus untuk memenuhi standar akuntansi lembaga
+              zakat di Indonesia. Pengelolaan dan pelaporan dana dijamin
+              transparan.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. PRODUCT FEATURES BREAKDOWN (Z-Pattern) -->
+    <section id="fitur" class="py-12 bg-slate-50 overflow-hidden">
+      <!-- Block 1 -->
+      <div class="py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="lg:grid lg:grid-cols-2 lg:gap-16 items-center">
+            <div class="mb-12 lg:mb-0">
+              <div
+                class="reveal w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mb-6"
+                data-direction="up"
+              >
+                <i data-lucide="globe" class="w-6 h-6 text-blue-600"></i>
+              </div>
+              <h2
+                class="reveal text-3xl font-bold text-slate-900 mb-4"
+                data-direction="up"
+                style="transition-delay: 100ms"
+              >
+                Penerimaan Donasi (Web Crowdfunding)
+              </h2>
+              <p
+                class="reveal text-lg text-slate-600 leading-relaxed mb-6"
+                data-direction="up"
+                style="transition-delay: 200ms"
+              >
+                Miliki website penggalangan donasi online lembaga Anda sendiri
+                dengan fitur premium. Dana donasi masuk langsung ke rekening
+                lembaga dan tersinkronisasi otomatis dengan sistem keuangan
+                (ZAINS Finance).
+              </p>
+              <ul class="space-y-3">
+                <li
+                  class="reveal flex items-center text-slate-700 font-medium"
+                  data-direction="left"
+                  style="transition-delay: 300ms"
+                >
+                  <i
+                    data-lucide="check-circle-2"
+                    class="w-5 h-5 text-brand-green mr-3"
+                  ></i>
+                  Website crowdfunding mandiri
+                </li>
+                <li
+                  class="reveal flex items-center text-slate-700 font-medium"
+                  data-direction="left"
+                  style="transition-delay: 400ms"
+                >
+                  <i
+                    data-lucide="check-circle-2"
+                    class="w-5 h-5 text-brand-green mr-3"
+                  ></i>
+                  Dana masuk langsung ke rekening lembaga
+                </li>
+                <li
+                  class="reveal flex items-center text-slate-700 font-medium"
+                  data-direction="left"
+                  style="transition-delay: 500ms"
+                >
+                  <i
+                    data-lucide="check-circle-2"
+                    class="w-5 h-5 text-brand-green mr-3"
+                  ></i>
+                  Sinkronisasi otomatis penerimaan donasi
+                </li>
+              </ul>
+            </div>
+            <div
+              class="reveal relative"
+              data-direction="right"
+              style="transition-delay: 200ms"
+            >
+              <!-- Web Crowdfunding Image -->
+              <div
+                class="bg-white p-2 rounded-2xl shadow-xl border border-slate-100 hover:shadow-2xl transition-shadow duration-300"
+              >
+                <img
+                  src="doc.webp"
+                  alt="Crowdfunding Mockup"
+                  class="w-full h-auto rounded-xl"
+                  onerror="
+                    this.onerror = null;
+                    this.src =
+                      'https://placehold.co/600x400/edf2f7/65b32e?text=ZAINS+Mockup';
+                  "
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Block 2 -->
+      <div class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div
+            class="lg:grid lg:grid-cols-2 lg:gap-16 items-center flex flex-col-reverse lg:flex-row"
+          >
+            <div
+              class="reveal relative w-full mt-12 lg:mt-0"
+              data-direction="left"
+              style="transition-delay: 200ms"
+            >
+              <!-- Abstract UI Mockup -->
+              <div
+                class="bg-white p-6 rounded-2xl shadow-xl border border-slate-100 hover:shadow-2xl transition-shadow duration-300"
+              >
+                <div class="flex space-x-4 mb-6">
+                  <div class="w-12 h-12 rounded-full bg-slate-200"></div>
+                  <div class="flex-1 space-y-2 py-1">
+                    <div class="h-4 w-1/3 bg-slate-800 rounded"></div>
+                    <div class="h-3 w-1/4 bg-slate-400 rounded"></div>
+                  </div>
+                </div>
+                <div class="space-y-4">
+                  <div
+                    class="flex items-center justify-between p-3 bg-slate-50 rounded-lg transform hover:-translate-y-1 transition-transform duration-300 cursor-pointer"
+                  >
+                    <div class="flex items-center space-x-3">
+                      <div
+                        class="w-8 h-8 rounded-full bg-brand-greenLight flex items-center justify-center"
+                      >
+                        <div class="w-3 h-3 bg-brand-green rounded-full"></div>
+                      </div>
+                      <div class="h-3 w-24 bg-slate-600 rounded"></div>
+                    </div>
+                    <div class="h-3 w-16 bg-brand-green rounded"></div>
+                  </div>
+                  <div
+                    class="flex items-center justify-between p-3 bg-slate-50 rounded-lg transform hover:-translate-y-1 transition-transform duration-300 cursor-pointer"
+                  >
+                    <div class="flex items-center space-x-3">
+                      <div
+                        class="w-8 h-8 rounded-full bg-brand-greenLight flex items-center justify-center"
+                      >
+                        <div class="w-3 h-3 bg-brand-green rounded-full"></div>
+                      </div>
+                      <div class="h-3 w-24 bg-slate-600 rounded"></div>
+                    </div>
+                    <div class="h-3 w-16 bg-brand-green rounded"></div>
+                  </div>
+                  <div
+                    class="flex items-center justify-between p-3 bg-slate-50 rounded-lg transform hover:-translate-y-1 transition-transform duration-300 cursor-pointer"
+                  >
+                    <div class="flex items-center space-x-3">
+                      <div
+                        class="w-8 h-8 rounded-full bg-brand-greenLight flex items-center justify-center"
+                      >
+                        <div class="w-3 h-3 bg-brand-green rounded-full"></div>
+                      </div>
+                      <div class="h-3 w-24 bg-slate-600 rounded"></div>
+                    </div>
+                    <div class="h-3 w-16 bg-brand-green rounded"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="w-full">
+              <div
+                class="reveal w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center mb-6"
+                data-direction="up"
+              >
+                <i
+                  data-lucide="heart-handshake"
+                  class="w-6 h-6 text-orange-600"
+                ></i>
+              </div>
+              <h2
+                class="reveal text-3xl font-bold text-slate-900 mb-4"
+                data-direction="up"
+                style="transition-delay: 100ms"
+              >
+                Layanan Donatur & Penyaluran Donasi
+              </h2>
+              <p
+                class="reveal text-lg text-slate-600 leading-relaxed mb-6"
+                data-direction="up"
+                style="transition-delay: 200ms"
+              >
+                Catat dan olah perjalanan donasi dari donatur hingga ke penerima
+                manfaat. Analisa kecenderungan perilaku donatur untuk strategi
+                campaign selanjutnya, serta kirimkan notifikasi SMS otomatis
+                yang bisa dikonfigurasi.
+              </p>
+              <ul class="space-y-3">
+                <li
+                  class="reveal flex items-center text-slate-700 font-medium"
+                  data-direction="right"
+                  style="transition-delay: 300ms"
+                >
+                  <i
+                    data-lucide="check-circle-2"
+                    class="w-5 h-5 text-brand-green mr-3"
+                  ></i>
+                  Tracking donasi ke penerima manfaat
+                </li>
+                <li
+                  class="reveal flex items-center text-slate-700 font-medium"
+                  data-direction="right"
+                  style="transition-delay: 400ms"
+                >
+                  <i
+                    data-lucide="check-circle-2"
+                    class="w-5 h-5 text-brand-green mr-3"
+                  ></i>
+                  Analisa kecenderungan donatur
+                </li>
+                <li
+                  class="reveal flex items-center text-slate-700 font-medium"
+                  data-direction="right"
+                  style="transition-delay: 500ms"
+                >
+                  <i
+                    data-lucide="check-circle-2"
+                    class="w-5 h-5 text-brand-green mr-3"
+                  ></i>
+                  Notifikasi otomatis setelah transaksi
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Block 3 -->
+      <div class="py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="lg:grid lg:grid-cols-2 lg:gap-16 items-center">
+            <div class="mb-12 lg:mb-0">
+              <div
+                class="reveal w-12 h-12 bg-brand-greenLight rounded-xl flex items-center justify-center mb-6"
+                data-direction="up"
+              >
+                <i data-lucide="pie-chart" class="w-6 h-6 text-brand-green"></i>
+              </div>
+              <h2
+                class="reveal text-3xl font-bold text-slate-900 mb-4"
+                data-direction="up"
+                style="transition-delay: 100ms"
+              >
+                Laporan Keuangan Standar PSAK 109
+              </h2>
+              <p
+                class="reveal text-lg text-slate-600 leading-relaxed mb-6"
+                data-direction="up"
+                style="transition-delay: 200ms"
+              >
+                Mengumpulkan dan menggolongkan seluruh transaksi tanpa harus
+                repot memindahkan ke buku besar secara manual. Jurnal otomatis
+                yang bisa dimodifikasi, siap menghasilkan laporan sesuai standar
+                akuntansi lembaga zakat (PSAK 109).
+              </p>
+              <ul class="space-y-3">
+                <li
+                  class="reveal flex items-center text-slate-700 font-medium"
+                  data-direction="left"
+                  style="transition-delay: 300ms"
+                >
+                  <i
+                    data-lucide="check-circle-2"
+                    class="w-5 h-5 text-brand-green mr-3"
+                  ></i>
+                  Pembukuan otomatis ke buku besar
+                </li>
+                <li
+                  class="reveal flex items-center text-slate-700 font-medium"
+                  data-direction="left"
+                  style="transition-delay: 400ms"
+                >
+                  <i
+                    data-lucide="check-circle-2"
+                    class="w-5 h-5 text-brand-green mr-3"
+                  ></i>
+                  Jurnal yang bisa dimodifikasi (Customizable)
+                </li>
+                <li
+                  class="reveal flex items-center text-slate-700 font-medium"
+                  data-direction="left"
+                  style="transition-delay: 500ms"
+                >
+                  <i
+                    data-lucide="check-circle-2"
+                    class="w-5 h-5 text-brand-green mr-3"
+                  ></i>
+                  Sesuai standar akuntansi PSAK 109
+                </li>
+              </ul>
+            </div>
+            <div
+              class="reveal relative"
+              data-direction="right"
+              style="transition-delay: 200ms"
+            >
+              <!-- Abstract UI Mockup -->
+              <div
+                class="bg-white p-6 rounded-2xl shadow-xl border border-slate-100 hover:shadow-2xl transition-shadow duration-300"
+              >
+                <div class="flex space-x-4 mb-6">
+                  <div
+                    class="flex-1 bg-brand-greenLight p-4 rounded-xl border border-brand-green/20"
+                  >
+                    <div class="h-3 w-16 bg-brand-green/50 rounded mb-2"></div>
+                    <div class="h-6 w-24 bg-brand-green rounded"></div>
+                  </div>
+                  <div
+                    class="flex-1 bg-red-50 p-4 rounded-xl border border-red-100"
+                  >
+                    <div class="h-3 w-16 bg-red-500/50 rounded mb-2"></div>
+                    <div class="h-6 w-24 bg-red-500 rounded"></div>
+                  </div>
+                </div>
+                <div class="space-y-3">
+                  <div class="h-4 w-1/3 bg-slate-800 rounded mb-4"></div>
+                  <div
+                    class="flex justify-between items-center border-b border-slate-100 pb-2"
+                  >
+                    <div class="h-3 w-32 bg-slate-300 rounded"></div>
+                    <div class="h-3 w-16 bg-slate-600 rounded"></div>
+                  </div>
+                  <div
+                    class="flex justify-between items-center border-b border-slate-100 pb-2"
+                  >
+                    <div class="h-3 w-32 bg-slate-300 rounded"></div>
+                    <div class="h-3 w-16 bg-slate-600 rounded"></div>
+                  </div>
+                  <div
+                    class="flex justify-between items-center border-b border-slate-100 pb-2"
+                  >
+                    <div class="h-3 w-32 bg-slate-300 rounded"></div>
+                    <div class="h-3 w-16 bg-slate-600 rounded"></div>
+                  </div>
+                  <div
+                    class="flex justify-between items-center border-b border-slate-100 pb-2"
+                  >
+                    <div class="h-3 w-32 bg-slate-300 rounded"></div>
+                    <div class="h-3 w-16 bg-slate-600 rounded"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. PRODUCT DEMO / VIDEO SECTION -->
+    <section class="py-24 bg-slate-900 relative overflow-hidden">
+      <!-- Background Accents -->
+      <div
+        class="absolute top-0 right-0 -mt-20 -mr-20 w-80 h-80 bg-brand-green rounded-full mix-blend-screen filter blur-[100px] opacity-30"
+      ></div>
+      <div
+        class="absolute bottom-0 left-0 -mb-20 -ml-20 w-80 h-80 bg-brand-gray rounded-full mix-blend-screen filter blur-[100px] opacity-30"
+      ></div>
+
+      <div
+        class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center"
+      >
+        <div class="reveal" data-direction="up">
+          <h2 class="text-3xl md:text-4xl font-bold text-white mb-6">
+            Lihat ZAINS Beraksi
+          </h2>
+          <p class="text-lg text-slate-300 mb-12 max-w-2xl mx-auto">
+            Tonton video perkenalan ini untuk melihat secara langsung bagaimana
+            ZAINS menyederhanakan pengelolaan ZISWAF dan mengakselerasi lembaga
+            Anda.
+          </p>
+        </div>
+
+        <div
+          class="reveal"
+          data-direction="scale"
+          style="transition-delay: 200ms"
+        >
+          <div
+            class="relative rounded-2xl overflow-hidden shadow-2xl border border-slate-700/50 bg-slate-800 aspect-video flex items-center justify-center transform hover:scale-[1.02] transition-transform duration-500"
+          >
+            <iframe
+              width="100%"
+              height="100%"
+              src="https://www.youtube.com/embed/M-3RcBqqX5g?autoplay=0&rel=0"
+              title="ZAINS - Software Pengelola ZISWAF"
+              frameborder="0"
+              allow="
+                accelerometer;
+                autoplay;
+                clipboard-write;
+                encrypted-media;
+                gyroscope;
+                picture-in-picture;
+              "
+              allowfullscreen
+              class="absolute inset-0 w-full h-full object-cover"
+            ></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. PRICING SECTION -->
+    <section id="harga" class="py-24 bg-slate-50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="reveal" data-direction="up">
+          <div class="text-center max-w-3xl mx-auto mb-16">
+            <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
+              Investasi Terbaik untuk Pertumbuhan Lembaga
+            </h2>
+            <p class="text-lg text-slate-600">
+              Pilih paket yang sesuai dengan fase operasional lembaga Anda.
+              Transparan, tanpa biaya tersembunyi.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+          <!-- Card 1: Demo -->
+          <div
+            class="reveal bg-white rounded-3xl p-8 border border-slate-200 shadow-sm hover:shadow-lg transition-shadow duration-300 flex flex-col group"
+            data-direction="right"
+            style="transition-delay: 100ms"
+          >
+            <div class="mb-6">
+              <h3 class="text-2xl font-bold text-slate-900">Demo Access</h3>
+              <p class="text-slate-500 mt-2">
+                Sempurna untuk mengeksplorasi sistem.
+              </p>
+            </div>
+            <div class="mb-6">
+              <span class="text-5xl font-extrabold text-slate-900">Rp 0</span>
+              <span class="text-slate-500"> / selamanya</span>
+            </div>
+            <ul class="space-y-4 mb-8 flex-1">
+              <li
+                class="reveal flex items-center text-slate-700"
+                data-direction="up"
+                style="transition-delay: 300ms"
+              >
+                <i
+                  data-lucide="check-circle-2"
+                  class="w-5 h-5 text-brand-green mr-3 flex-shrink-0"
+                ></i>
+                Akses sistem dasar
+              </li>
+              <li
+                class="reveal flex items-center text-slate-700"
+                data-direction="up"
+                style="transition-delay: 400ms"
+              >
+                <i
+                  data-lucide="check-circle-2"
+                  class="w-5 h-5 text-brand-green mr-3 flex-shrink-0"
+                ></i>
+                Coba simulasi campaign
+              </li>
+              <li
+                class="reveal flex items-center text-slate-700"
+                data-direction="up"
+                style="transition-delay: 500ms"
+              >
+                <i
+                  data-lucide="check-circle-2"
+                  class="w-5 h-5 text-brand-green mr-3 flex-shrink-0"
+                ></i>
+                Eksplorasi dashboard akuntansi
+              </li>
+              <li
+                class="reveal flex items-center text-slate-700"
+                data-direction="up"
+                style="transition-delay: 600ms"
+              >
+                <i
+                  data-lucide="check-circle-2"
+                  class="w-5 h-5 text-brand-green mr-3 flex-shrink-0"
+                ></i>
+                Maksimal 10 data donatur dummy
+              </li>
+            </ul>
+            <a
+              href="#demo"
+              class="reveal w-full block text-center bg-white text-brand-green border-2 border-brand-green font-bold py-3.5 rounded-xl hover:bg-brand-greenLight transition-all duration-300 transform group-hover:scale-[1.02]"
+              data-direction="up"
+              style="transition-delay: 700ms"
+            >
+              Coba Demo Gratis
+            </a>
+          </div>
+
+          <!-- Card 2: Full Access (Highlighted) -->
+          <div
+            class="reveal bg-slate-900 rounded-3xl p-8 border-2 border-brand-green shadow-2xl relative flex flex-col transform md:-translate-y-4 hover:shadow-brand-green/20 transition-all duration-500 group"
+            data-direction="left"
+            style="transition-delay: 200ms"
+          >
+            <div
+              class="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2"
+            >
+              <span
+                class="bg-brand-green text-white px-4 py-1 text-sm font-bold rounded-full uppercase tracking-wider shadow-lg"
+              >
+                Paling Populer
+              </span>
+            </div>
+            <div class="mb-6 mt-4">
+              <h3 class="text-2xl font-bold text-white">Full Access</h3>
+              <p class="text-slate-300 mt-2">
+                Untuk lembaga yang siap melesat.
+              </p>
+            </div>
+            <div class="mb-6">
+              <span class="text-5xl font-extrabold text-white">Rp 2.5jt</span>
+              <span class="text-slate-400"> / Tahun</span>
+            </div>
+            <ul class="space-y-4 mb-8 flex-1">
+              <li
+                class="reveal flex items-center text-slate-200"
+                data-direction="up"
+                style="transition-delay: 400ms"
+              >
+                <i
+                  data-lucide="check-circle-2"
+                  class="w-5 h-5 text-brand-green mr-3 flex-shrink-0"
+                ></i>
+                Akses ke semua fitur premium
+              </li>
+              <li
+                class="reveal flex items-center text-slate-200"
+                data-direction="up"
+                style="transition-delay: 500ms"
+              >
+                <i
+                  data-lucide="check-circle-2"
+                  class="w-5 h-5 text-brand-green mr-3 flex-shrink-0"
+                ></i>
+                Unlimited pembuatan campaign
+              </li>
+              <li
+                class="reveal flex items-center text-slate-200"
+                data-direction="up"
+                style="transition-delay: 600ms"
+              >
+                <i
+                  data-lucide="check-circle-2"
+                  class="w-5 h-5 text-brand-green mr-3 flex-shrink-0"
+                ></i>
+                Manajemen donatur tak terbatas
+              </li>
+              <li
+                class="reveal flex items-center text-slate-200"
+                data-direction="up"
+                style="transition-delay: 700ms"
+              >
+                <i
+                  data-lucide="check-circle-2"
+                  class="w-5 h-5 text-brand-green mr-3 flex-shrink-0"
+                ></i>
+                Support prioritas 24/7
+              </li>
+              <li
+                class="reveal flex items-center text-slate-200"
+                data-direction="up"
+                style="transition-delay: 800ms"
+              >
+                <i
+                  data-lucide="check-circle-2"
+                  class="w-5 h-5 text-brand-green mr-3 flex-shrink-0"
+                ></i>
+                Integrasi API & Payment Gateway
+              </li>
+            </ul>
+            <a
+              href="#demo"
+              class="reveal w-full block text-center bg-brand-green text-white font-bold py-3.5 rounded-xl hover:bg-brand-greenHover transition-all duration-300 shadow-lg shadow-brand-green/30 transform group-hover:scale-[1.02]"
+              data-direction="up"
+              style="transition-delay: 900ms"
+            >
+              Langganan Sekarang
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. FINAL CALL TO ACTION (LEAD GEN FORM) -->
+    <section id="demo" class="py-24 bg-brand-green relative overflow-hidden">
+      <!-- Background pattern -->
+      <div
+        class="absolute inset-0 opacity-10"
+        style="
+          background-image: url(&quot;data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E&quot;);
+        "
+      ></div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="bg-white rounded-3xl shadow-2xl overflow-hidden lg:flex">
+          <!-- Left Copywriting -->
+          <div
+            class="lg:w-5/12 p-10 lg:p-12 bg-slate-900 text-white flex flex-col justify-center"
+          >
+            <div
+              class="reveal"
+              data-direction="right"
+              style="transition-delay: 100ms"
+            >
+              <h2 class="text-3xl lg:text-4xl font-bold mb-6">
+                Siap Melakukan Transformasi Digital?
+              </h2>
+              <p class="text-slate-300 text-lg leading-relaxed mb-8">
+                Isi formulir di samping ini untuk mendapatkan sesi Live Demo
+                eksklusif dengan tim ahli kami. Kami akan menunjukkan solusi
+                spesifik untuk kebutuhan lembaga Anda secara langsung.
+              </p>
+              <div class="flex items-center space-x-4 mb-4">
+                <div
+                  class="w-12 h-12 bg-slate-800 rounded-full flex items-center justify-center transform transition-transform hover:rotate-12 duration-300"
+                >
+                  <i data-lucide="wallet" class="w-6 h-6 text-brand-green"></i>
+                </div>
+                <div>
+                  <p class="font-semibold text-white">
+                    Hemat Biaya Operasional
+                  </p>
+                  <p class="text-sm text-slate-400">Efisiensi hingga 40%</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Form -->
+          <div class="lg:w-7/12 p-10 lg:p-12 bg-white">
+            <form class="space-y-6" id="lead-form">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div
+                  class="reveal space-y-2"
+                  data-direction="up"
+                  style="transition-delay: 200ms"
+                >
+                  <label class="text-sm font-semibold text-slate-700"
+                    >Nama Lengkap</label
+                  >
+                  <input
+                    type="text"
+                    class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:border-brand-green focus:ring-2 focus:ring-brand-greenLight outline-none transition-all"
+                    placeholder="John Doe"
+                    required
+                  />
+                </div>
+                <div
+                  class="reveal space-y-2"
+                  data-direction="up"
+                  style="transition-delay: 300ms"
+                >
+                  <label class="text-sm font-semibold text-slate-700"
+                    >Email Kerja</label
+                  >
+                  <input
+                    type="email"
+                    class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:border-brand-green focus:ring-2 focus:ring-brand-greenLight outline-none transition-all"
+                    placeholder="john@lembaga.org"
+                    required
+                  />
+                </div>
+              </div>
+              <div
+                class="reveal space-y-2"
+                data-direction="up"
+                style="transition-delay: 400ms"
+              >
+                <label class="text-sm font-semibold text-slate-700"
+                  >Nama Lembaga / NGO</label
+                >
+                <input
+                  type="text"
+                  class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:border-brand-green focus:ring-2 focus:ring-brand-greenLight outline-none transition-all"
+                  placeholder="Yayasan Peduli Sesama"
+                  required
+                />
+              </div>
+              <div
+                class="reveal space-y-2"
+                data-direction="up"
+                style="transition-delay: 500ms"
+              >
+                <label class="text-sm font-semibold text-slate-700"
+                  >No. WhatsApp</label
+                >
+                <input
+                  type="tel"
+                  class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:border-brand-green focus:ring-2 focus:ring-brand-greenLight outline-none transition-all"
+                  placeholder="081234567890"
+                  required
+                />
+              </div>
+              <div
+                class="reveal"
+                data-direction="up"
+                style="transition-delay: 600ms"
+              >
+                <button
+                  type="submit"
+                  class="w-full bg-brand-green text-white font-bold text-lg py-4 rounded-xl hover:bg-brand-greenHover hover:shadow-lg transition-all transform hover:-translate-y-0.5"
+                >
+                  Ajukan Live Demo
+                </button>
+                <p class="text-center text-xs text-slate-500 mt-4">
+                  Data Anda aman bersama kami. Kami tidak akan mengirimkan spam.
+                </p>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. FAQ SECTION -->
+    <section class="py-24 bg-white border-b border-slate-100">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="reveal" data-direction="up">
+          <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold text-slate-900 mb-4">
+              Pertanyaan yang Sering Diajukan
+            </h2>
+            <p class="text-slate-600">
+              Punya keraguan? Temukan jawabannya di bawah ini.
+            </p>
+          </div>
+        </div>
+
+        <div
+          class="bg-slate-50 rounded-2xl p-6 md:p-8 border border-slate-100 overflow-hidden"
+        >
+          <!-- FAQ 1 -->
+          <div
+            class="reveal border-b border-slate-200 last:border-0"
+            data-direction="up"
+            style="transition-delay: 100ms"
+          >
+            <button
+              class="accordion-btn w-full py-6 flex justify-between items-center text-left focus:outline-none group"
+            >
+              <span
+                class="text-lg font-semibold text-slate-800 group-hover:text-brand-green transition-colors"
+                >Apakah keamanan data terjamin?</span
+              >
+              <i
+                data-lucide="chevron-down"
+                class="accordion-icon w-5 h-5 text-slate-500 transition-transform duration-300 transform rotate-180 group-hover:text-brand-green"
+              ></i>
+            </button>
+            <div
+              class="accordion-content overflow-hidden max-h-96 opacity-100 pb-6"
+            >
+              <p class="text-slate-600 leading-relaxed">
+                Tentu. ZAINS menggunakan enkripsi standar industri (AES-256)
+                untuk melindungi data donatur dan laporan keuangan lembaga Anda.
+                Kami juga melakukan backup data secara berkala setiap hari ke
+                server yang aman.
+              </p>
+            </div>
+          </div>
+
+          <!-- FAQ 2 -->
+          <div
+            class="reveal border-b border-slate-200 last:border-0"
+            data-direction="up"
+            style="transition-delay: 200ms"
+          >
+            <button
+              class="accordion-btn w-full py-6 flex justify-between items-center text-left focus:outline-none group"
+            >
+              <span
+                class="text-lg font-semibold text-slate-800 group-hover:text-brand-green transition-colors"
+                >Bagaimana cara integrasi bank & payment gateway?</span
+              >
+              <i
+                data-lucide="chevron-down"
+                class="accordion-icon w-5 h-5 text-slate-500 transition-transform duration-300 group-hover:text-brand-green"
+              ></i>
+            </button>
+            <div class="accordion-content overflow-hidden max-h-0 opacity-0">
+              <p class="text-slate-600 leading-relaxed">
+                Sistem kami sudah terintegrasi langsung dengan payment gateway
+                populer di Indonesia (seperti Midtrans, Xendit, Tripay). Anda
+                hanya perlu memasukkan API Key di halaman pengaturan, dan sistem
+                akan otomatis mendeteksi setiap donasi yang masuk.
+              </p>
+            </div>
+          </div>
+
+          <!-- FAQ 3 -->
+          <div
+            class="reveal border-b border-slate-200 last:border-0"
+            data-direction="up"
+            style="transition-delay: 300ms"
+          >
+            <button
+              class="accordion-btn w-full py-6 flex justify-between items-center text-left focus:outline-none group"
+            >
+              <span
+                class="text-lg font-semibold text-slate-800 group-hover:text-brand-green transition-colors"
+                >Apakah ada batasan jumlah donatur atau campaign?</span
+              >
+              <i
+                data-lucide="chevron-down"
+                class="accordion-icon w-5 h-5 text-slate-500 transition-transform duration-300 group-hover:text-brand-green"
+              ></i>
+            </button>
+            <div class="accordion-content overflow-hidden max-h-0 opacity-0">
+              <p class="text-slate-600 leading-relaxed">
+                Untuk paket Full Access, tidak ada batasan jumlah donatur maupun
+                campaign. Anda bisa membuat campaign sebanyak-banyaknya dan
+                mengelola jutaan data donatur tanpa biaya tambahan per transaksi
+                dari pihak kami.
+              </p>
+            </div>
+          </div>
+
+          <!-- FAQ 4 -->
+          <div
+            class="reveal border-b border-slate-200 last:border-0"
+            data-direction="up"
+            style="transition-delay: 400ms"
+          >
+            <button
+              class="accordion-btn w-full py-6 flex justify-between items-center text-left focus:outline-none group"
+            >
+              <span
+                class="text-lg font-semibold text-slate-800 group-hover:text-brand-green transition-colors"
+                >Apakah saya bisa mencoba sistem ini dulu sebelum
+                berlangganan?</span
+              >
+              <i
+                data-lucide="chevron-down"
+                class="accordion-icon w-5 h-5 text-slate-500 transition-transform duration-300 group-hover:text-brand-green"
+              ></i>
+            </button>
+            <div class="accordion-content overflow-hidden max-h-0 opacity-0">
+              <p class="text-slate-600 leading-relaxed">
+                Sangat bisa! Anda dapat mendaftar untuk paket Demo (Rp 0) untuk
+                mencoba simulasi campaign, melihat dashboard, dan mengeksplorasi
+                fitur-fitur utama sebelum memutuskan untuk berlangganan penuh.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer
+      class="bg-slate-900 text-slate-400 py-12 text-center overflow-hidden"
+    >
+      <div class="max-w-7xl mx-auto px-4">
+        <div
+          class="reveal flex justify-center items-center space-x-2 mb-6 cursor-pointer transform hover:scale-105 transition-transform duration-300"
+          data-direction="up"
+          style="transition-delay: 0ms"
+          onclick="window.scrollTo(0, 0)"
+        >
+          <img
+            src="zains-ori.webp"
+            alt="ZAINS Logo"
+            class="h-10 w-auto bg-white/95 px-4 py-2 rounded-xl"
+            onerror="
+              this.onerror = null;
+              this.src = 'https://placehold.co/150x40/ffffff/65b32e?text=ZAINS';
+            "
+          />
+        </div>
+        <p
+          class="reveal mb-6"
+          data-direction="up"
+          style="transition-delay: 100ms"
+        >
+          Solusi Manajemen Filantropi Terintegrasi No. 1 di Indonesia.
+        </p>
+        <div
+          class="reveal flex justify-center space-x-6 mb-8 text-sm"
+          data-direction="up"
+          style="transition-delay: 200ms"
+        >
+          <a href="#" class="hover:text-white hover:underline transition-all"
+            >Syarat & Ketentuan</a
+          >
+          <a href="#" class="hover:text-white hover:underline transition-all"
+            >Kebijakan Privasi</a
+          >
+          <a href="#" class="hover:text-white hover:underline transition-all"
+            >Hubungi Kami</a
+          >
+        </div>
+        <p
+          class="reveal text-sm border-t border-slate-800 pt-8"
+          data-direction="up"
+          style="transition-delay: 300ms"
+        >
+          &copy; <span id="current-year"></span> ZAINS. All rights reserved.
+          Design updated for zains.net.
+        </p>
+      </div>
+    </footer>
+
+    <!-- INTERACTIVE SCRIPTS -->
+    <script>
+      // Initialize Lucide Icons
+      lucide.createIcons();
+
+      // Set Current Year in Footer
+      document.getElementById("current-year").textContent =
+        new Date().getFullYear();
+
+      // Prevent Default on Lead Form
+      document
+        .getElementById("lead-form")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+          alert("Terima kasih! Tim ZAINS akan segera menghubungi Anda.");
+        });
+
+      // Mobile Menu Toggle
+      const menuBtn = document.getElementById("mobile-menu-btn");
+      const mobileMenu = document.getElementById("mobile-menu");
+      const iconOpen = document.getElementById("menu-icon-open");
+      const iconClose = document.getElementById("menu-icon-close");
+
+      menuBtn.addEventListener("click", () => {
+        mobileMenu.classList.toggle("hidden");
+        iconOpen.classList.toggle("hidden");
+        iconClose.classList.toggle("hidden");
+      });
+
+      // Close mobile menu on link click
+      document.querySelectorAll(".mobile-link").forEach((link) => {
+        link.addEventListener("click", () => {
+          mobileMenu.classList.add("hidden");
+          iconOpen.classList.remove("hidden");
+          iconClose.classList.add("hidden");
+        });
+      });
+
+      // Accordion Logic
+      const accordions = document.querySelectorAll(".accordion-btn");
+      accordions.forEach((acc) => {
+        acc.addEventListener("click", function () {
+          const content = this.nextElementSibling;
+          const icon = this.querySelector(".accordion-icon");
+
+          if (content.classList.contains("max-h-0")) {
+            content.classList.remove("max-h-0", "opacity-0");
+            content.classList.add("max-h-96", "opacity-100", "pb-6");
+            icon.classList.add("rotate-180");
+          } else {
+            content.classList.add("max-h-0", "opacity-0");
+            content.classList.remove("max-h-96", "opacity-100", "pb-6");
+            icon.classList.remove("rotate-180");
+          }
+        });
+      });
+
+      // Scroll Reveal Observer
+      const revealElements = document.querySelectorAll(".reveal");
+
+      const revealObserver = new IntersectionObserver(
+        (entries, observer) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("visible");
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        {
+          threshold: 0.1,
+          rootMargin: "0px 0px -50px 0px",
+        },
+      );
+
+      revealElements.forEach((el) => {
+        revealObserver.observe(el);
+      });
+
+      // Auto-add reveal animation to every major un-animated components
+      const unAnimatedElements = document.querySelectorAll(
+        "section > div > div, h1, h2, h3, p, ul li, img, a.bg-brand-green, button, .bg-white.rounded-2xl, .bg-slate-50.rounded-2xl, .bg-slate-900, .bg-brand-greenLight, iframe",
+      );
+
+      unAnimatedElements.forEach((el, index) => {
+        // Skip elements already animated, or inside navbar/accordion to prevent visual bugs
+        if (
+          !el.classList.contains("reveal") &&
+          !el.closest("nav") &&
+          !el.classList.contains("accordion-content") &&
+          !el.classList.contains("animate-marquee") &&
+          !el.closest(".animate-marquee")
+        ) {
+          el.classList.add("reveal");
+
+          if (!el.hasAttribute("data-direction")) {
+            // Apply a mix of directions for dynamic effect
+            const dirs = ["up", "scale", "left", "right"];
+            const dir = index % 4 === 0 ? dirs[index % dirs.length] : "up";
+            el.setAttribute("data-direction", dir);
+          }
+
+          if (!el.style.transitionDelay) {
+            // Stagger elements based on their position
+            el.style.transitionDelay = `${(index % 6) * 100}ms`;
+          }
+
+          revealObserver.observe(el);
+        }
+      });
+    </script>
+  </body>
+</html>
